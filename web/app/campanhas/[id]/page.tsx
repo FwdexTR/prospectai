@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
-import { get, NOME_SINAL, type Lead } from "@/lib/api";
+import { enderecoCompleto, get, linkMapa, NOME_SINAL, type Lead } from "@/lib/api";
 
 export default function LeadsDaCampanha({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -86,7 +86,15 @@ export default function LeadsDaCampanha({ params }: { params: Promise<{ id: stri
                       <span className="etiqueta dor" style={{ marginLeft: ".4rem" }}>opt-out</span>
                     ) : null}
                     <div className="fraco" style={{ fontSize: ".78rem" }}>
-                      {l.bairro || l.endereco || "—"}
+                      {enderecoCompleto(l) || "—"}
+                      {linkMapa(l) && (
+                        <>
+                          {" "}
+                          <a href={linkMapa(l)!} target="_blank" rel="noreferrer"
+                             aria-label={`Ver ${l.nome} no mapa`}
+                             style={{ color: "var(--acento)" }}>mapa</a>
+                        </>
+                      )}
                     </div>
                   </td>
                   <td className="mono fraco">{l.telefone ?? "—"}</td>

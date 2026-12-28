@@ -170,7 +170,8 @@ def listar_campanhas() -> list[dict]:
 @app.get("/api/campanhas/{campanha_id}/leads")
 def leads(campanha_id: int, faixa: str | None = None, limite: int = 200) -> list[dict]:
     linhas = db.buscar(con(), """
-        SELECT e.id, e.nome, e.ramo, e.endereco, e.bairro, e.telefone,
+        SELECT e.id, e.nome, e.ramo, e.endereco, e.bairro,
+               e.cidade, e.uf, e.cep, e.lat, e.lng, e.telefone,
                s.total, s.faixa, s.dor, s.dinheiro, s.timing,
                a.site_url, a.site_encontrado_como, a.site_confianca,
                a.psi_mobile_score, a.erro AS auditoria_erro,

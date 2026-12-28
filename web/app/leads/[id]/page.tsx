@@ -2,7 +2,7 @@
 
 import { use, useCallback, useEffect, useState } from "react";
 import PainelCRM from "@/components/painel-crm";
-import { get, NOME_SINAL, post, type DetalheLead } from "@/lib/api";
+import { enderecoCompleto, get, linkMapa, NOME_SINAL, post, type DetalheLead } from "@/lib/api";
 
 export default function LeadDetalhe({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -36,7 +36,14 @@ export default function LeadDetalhe({ params }: { params: Promise<{ id: string }
         <div>
           <h1>{empresa.nome}</h1>
           <p className="legenda">
-            {[empresa.ramo, empresa.bairro, empresa.endereco].filter(Boolean).join(" · ") || "—"}
+            {[empresa.ramo, enderecoCompleto(empresa)].filter(Boolean).join(" · ") || "—"}
+            {linkMapa(empresa) && (
+              <>
+                {" "}
+                <a href={linkMapa(empresa)!} target="_blank" rel="noreferrer"
+                   style={{ color: "var(--acento)" }}>ver no mapa</a>
+              </>
+            )}
           </p>
         </div>
         {score && (

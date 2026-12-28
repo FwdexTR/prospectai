@@ -204,13 +204,47 @@ export type Campanha = {
 
 export type Lead = {
   id: number; nome: string; ramo: string | null; endereco: string | null;
-  bairro: string | null; telefone: string | null;
+  bairro: string | null; cidade: string | null; uf: string | null; cep: string | null;
+  lat: number | null; lng: number | null; telefone: string | null;
   total: number; faixa: string; dor: number; dinheiro: number; timing: number;
   site_url: string | null; site_encontrado_como: string; site_confianca: number;
   psi_mobile_score: number | null; auditoria_erro: string | null;
   lead_estado: string | null; dores: string[]; msgs: number;
   prova_aberta: string | null; opt_out: number | null;
 };
+
+type Local = {
+  nome?: string | null; endereco?: string | null; bairro?: string | null;
+  cidade?: string | null; uf?: string | null; cep?: string | null;
+  lat?: number | null; lng?: number | null;
+};
+
+/** Rua, bairro, cidade/UF e CEP. Não repete o que a fonte já pôs no endereço
+ *  (o Google Places devolve tudo num campo só). */
+export function enderecoCompleto(e: Local): string {
+  const partes: string[] = [];
+  const junta = (v?: string | null) => {
+    const t = v?.trim();
+    if (t && !partes.join(" ").toLowerCase().includes(t.toLowerCase())) partes.push(t);
+  };
+  junta(e.endereco);
+  junta(e.bairro);
+  const cidade = e.cidade?.trim();
+  if (cidade && !partes.join(" ").toLowerCase().includes(cidade.toLowerCase())) {
+    const temUf = !e.uf || new RegExp(`[-/ ]${e.uf}$`, "i").test(cidade);
+    partes.push(temUf ? cidade : `${cidade}/${e.uf}`);
+  }
+  junta(e.cep);
+  return partes.join(" · ");
+}
+
+/** Link do mapa. Sem rua cadastrada, cai na coordenada da fonte. */
+export function linkMapa(e: Local): string | null {
+  const alvo = e.endereco?.trim()
+    ? [e.nome, enderecoCompleto(e)].filter(Boolean).join(", ")
+    : e.lat != null && e.lng != null ? `${e.lat},${e.lng}` : null;
+  return alvo && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alvo)}`;
+}
 
 export type ItemFila = {
   id: number; toque: number; texto: string; template_id: string;
